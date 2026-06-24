@@ -1,0 +1,18 @@
+# ===========================================================================
+# OWNER del file: Ruolo 1 - Tech Lead / Release Manager
+# Questa e' la mappa file -> ruolo: GitHub convoca in automatico il proprietario
+# giusto su ogni Pull Request. Sostituire gli @username con quelli reali.
+# ===========================================================================
+
+/README.md                       @lead       # Ruolo 1 - Tech Lead
+/.github/CODEOWNERS              @lead       # Ruolo 1 - Tech Lead
+/.github/workflows/             @ci         # Ruolo 6 - CI/CD
+/.gitignore                      @security   # Ruolo 7 - Security
+/backup.sh                       @security   # Ruolo 7 - Security
+/infra-01/dnsmasq.d/            @dns        # Ruolo 3 - DNS (Pi-hole)
+/infra-01/.env.example          @dns        # Ruolo 3 - DNS (Pi-hole)
+/infra-01/traefik/              @proxy      # Ruolo 4 - Reverse proxy & TLS
+/infra-01/docker-compose.yml    @proxy @dns # Condiviso: Ruolo 4 + Ruolo 3
+/apps-01/                        @apps       # Ruolo 5 - Applicazioni
+/docs/architecture.md           @docs       # Ruolo 8 - Docs & Observability
+/docs/provisioning.md           @vmnet      # Ruolo 2 - VM & Networking

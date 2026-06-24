@@ -1,0 +1,14 @@
+# OWNER: Ruolo 7 - Security / DevSecOps. Protegge i segreti.
+.env
+*.env
+!*.env.example
+*.pem
+*.key
+*.crt
+infra-01/traefik/certs/*
+!infra-01/traefik/certs/.gitkeep
+**/data/
+/opt/backups/
+*.tar.gz
+.DS_Store
+*.log

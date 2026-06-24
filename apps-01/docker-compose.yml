@@ -1,0 +1,17 @@
+# ===========================================================================
+# OWNER: Ruolo 5 - Applicazioni (apps-01 / Vaultwarden).
+# Nuovi servizi qui richiedono una entry in traefik/dynamic/services.yml (Ruolo 4).
+# ===========================================================================
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    ports:
+      - "8080:80"
+    environment:
+      DOMAIN: "https://vault.lab.test"
+      SIGNUPS_ALLOWED: "true"
+      ADMIN_TOKEN: "${VW_ADMIN_TOKEN}"
+    volumes:
+      - ./data/vaultwarden:/data
+    restart: unless-stopped

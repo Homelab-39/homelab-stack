@@ -1,0 +1,20 @@
+# OWNER: Ruolo 4 - Reverse proxy & TLS (Traefik).
+# Routing cross-host: ogni nuovo servizio su apps-01 si coordina con Ruolo 5.
+tls:
+  certificates:
+    - certFile: /certs/_wildcard.lab.test.pem
+      keyFile: /certs/_wildcard.lab.test-key.pem
+
+http:
+  routers:
+    vaultwarden:
+      rule: "Host(`vault.lab.test`)"
+      entryPoints: [websecure]
+      service: vaultwarden
+      tls: {}
+
+  services:
+    vaultwarden:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.56.11:8080"

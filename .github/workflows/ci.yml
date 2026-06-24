@@ -1,0 +1,25 @@
+# OWNER: Ruolo 6 - CI/CD. Pipeline di validazione su ogni Pull Request.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  secrets-scan:
+    name: Scansione segreti (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  compose-validation:
+    name: Validazione Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f infra-01/docker-compose.yml config -q
+      - run: docker compose -f apps-01/docker-compose.yml config -q
