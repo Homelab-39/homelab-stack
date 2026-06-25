@@ -1,25 +1,43 @@
-# OWNER: Ruolo 6 - CI/CD. Pipeline di validazione su ogni Pull Request.
-name: CI
+name: CI/CD Pipeline
+
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
+  push:
+    branches: [develop]
+
 jobs:
-  secrets-scan:
-    name: Scansione segreti (gitleaks)
+  lint-and-validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # 1. Scarica il codice del repository all'interno della macchina virtuale di GitHub
+      - name: Checkout Code
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+          fetch-depth: 0 # Necessario per gitleaks per scansionare la cronologia dei commit
+
+      # 2. LINT YAML: Controlla la formattazione di tutti i file .yml e .yaml
+      - name: Lint YAML
+        uses: ibiqlik/action-yamllint@v3
+        with:
+          config_data: |
+            extends: default
+            rules:
+              line-length: disable
+              document-start: disable
+              indentation: enable
+
+      # 3. VALIDAZIONE COMPOSE: Simula il caricamento dei file docker-compose per vedere se ci sono errori sintattici
+      - name: Valida i file Docker Compose
+        run: |
+          echo "Verifica del file di infra-01..."
+          docker compose -f infra-01/docker-compose.yml config -q
+          
+          echo "Verifica del file di apps-01..."
+          docker compose -f apps-01/docker-compose.yml config -q
+
+      # 4. DEVSECOPS: Scansione anti-leak dei segreti (Vedi Punto 7)
+      - name: Scan dei segreti (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  compose-validation:
-    name: Validazione Docker Compose
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker compose -f infra-01/docker-compose.yml config -q
-      - run: docker compose -f apps-01/docker-compose.yml config -q
